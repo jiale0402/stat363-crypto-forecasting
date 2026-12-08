@@ -20,7 +20,19 @@ Train and Validation use the historical file. Test uses the later supplement, ex
 | Cross-coin TCN | 0.04726 | 0.02498 |
 | 65% cross-coin TCN + 35% GABA | 0.04931 | 0.02824 |
 
-**Order ablation.** Keeping the current observation and all model weights fixed, shuffle only the seven previous observations. Ordered minus shuffled was +0.00169 on Validation and −0.00031 on Test (paired 95% interval [−0.00199, 0.00148]). The validation benefit did not repeat on Test.
+### What the temporal filters contribute
+
+Two controls were specified before training. Both use the original 174 columns, training examples, two random starts, optimizer and four training epochs. The latest-row control supplies the current feature vector in all eight positions. The fully connected model reads all eight ordered vectors and assigns position-specific weights. Each control is trained on its own inputs. Checkpoint selection and per-asset calibration use Validation before May 2020.
+
+| Model | Trainable parameters | Validation from May 2020 | Eight-row TCN minus control, paired 95% interval |
+| --- | ---: | ---: | --- |
+| Eight ordered rows, TCN | 1,285 | 0.04287 | Reference |
+| Latest row repeated, TCN | 1,285 | 0.04213 | +0.00074 [−0.00162, +0.00273] |
+| Eight ordered rows, fully connected | 1,283 | 0.03484 | +0.00803 [+0.00546, +0.01030] |
+
+The temporal convolutional architecture beat the tested fully connected model on this validation period. The fully connected model has a different bottleneck and internal connections. The smaller difference from the latest-row TCN has an interval spanning zero. Each latest row already summarizes price history out to 900 minutes. The two controls were evaluated on historical Validation. [Matched results, including raw and per-seed scores](reported_results/matched_controls.json) · [Protocol](project_report/controls_protocol.txt)
+
+**Order sensitivity.** Keeping the current row and weights fixed, we shuffled the seven earlier rows four ways. Across all Validation, the ordered score was 0.04726, the mean of the four separately scored shuffled forecasts was 0.04508, and the score after averaging the four predictions was 0.04557. On Test the earlier, exploratory comparison against averaged shuffled predictions gave −0.00031 (paired 95% interval [−0.00199, 0.00148]). Both shuffling procedures still use the trained convolution. [Validation order checks](reported_results/permutation_audit.json)
 
 **Calibration ablation.** The cross-coin TCN scored 0.04681 before and 0.04726 after calibration on Validation. Calibrating the per-coin TCN raised its score from 0.02568 to 0.02672. Other architecture and training changes were bundled.
 
@@ -29,7 +41,7 @@ The test blend gain over GABA was +0.00372 (paired 95% interval [−0.00111, 0.0
 ## Reproduce
 
 1. Obtain the official files from the [Kaggle data page](https://www.kaggle.com/competitions/g-research-crypto-forecasting/data). Put `train.csv`, `asset_details.csv`, and `supplemental_train.csv` together in a local folder.
-2. In a clean checkout, create a Python environment and install `requirements.txt`. The reported run used PyTorch 2.11.0 with CUDA 12.8 on one RTX 5070 Ti. Use the PyTorch build for your hardware. Floating-point differences may change checkpoint or blend selection. A full run trains 98 fold-specific LightGBM models, 56 per-coin neural models, and two cross-coin models, and replays the 56 per-coin fits to measure full-period learning curves.
+2. In a clean checkout, create a Python environment and install `requirements.txt`. The reported run used PyTorch 2.11.0 with CUDA 12.8 on one RTX 5070 Ti. Use the PyTorch build for your hardware. Floating-point differences may change checkpoint or blend selection. A full run trains 98 fold-specific LightGBM models, 56 per-coin neural models, two cross-coin TCNs and four matched-control networks, and replays the 56 per-coin fits to measure full-period learning curves.
 3. Run `bash run_pipeline.sh /absolute/path/to/kaggle-files`. Use the `PYTHON` environment variable to select your interpreter if needed. Use a fresh checkout for a different dataset or experiment because the training scripts reuse existing fitted weights. Intermediate matrices and per-row predictions stay local.
 4. To redraw the published curves without training, run `python project_report/figures.py reported_results local/figures`. The optional `--font` argument accepts a local font file.
 

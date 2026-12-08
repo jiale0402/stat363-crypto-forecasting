@@ -34,13 +34,17 @@ class SharedTCN(nn.Module):
         self.output=nn.Linear(12,1)
         nn.init.zeros_(self.output.weight);nn.init.zeros_(self.output.bias)
 
-    def forward(self,x):
+    def encode_rows(self,x):
         batch,nsteps,_=x.shape
         own=x.index_select(-1,self.own).reshape(batch,nsteps,14,12)
         context=self.market_projection(x.index_select(-1,self.market)).unsqueeze(2)
         each=self.local(own)
         shared=self.pooled(F.gelu(each).mean(2,keepdim=True))
-        hidden=(each+context+shared).permute(0,2,3,1).reshape(batch*14,12,nsteps)
+        return each+context+shared
+
+    def forward(self,x):
+        batch,nsteps,_=x.shape
+        hidden=self.encode_rows(x).permute(0,2,3,1).reshape(batch*14,12,nsteps)
         for conv in self.layers:
             h=F.gelu(conv(F.pad(hidden,(conv.dilation[0],0))))
             hidden=hidden+self.dropout(h)

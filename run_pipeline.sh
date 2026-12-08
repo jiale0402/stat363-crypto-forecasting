@@ -29,4 +29,6 @@ fi
 "$py" project_report/figures.py tcn_followup/result "$results"
 "$py" project_report/error_analysis.py "$results"
 "$py" project_report/validation_summary.py "$results"
+"$py" project_report/convolution_controls.py "$PWD/local/controls"
+"$py" project_report/permutation_audit.py "$PWD/local/controls"
 "$py" project_report/final_forward.py "$data_dir" "$results"

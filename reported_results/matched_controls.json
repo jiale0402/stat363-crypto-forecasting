@@ -1,0 +1,85 @@
+{
+  "primary": "Validation from 2020-05-01 UTC onward",
+  "rows": 9869004,
+  "models": {
+    "ordered_tcn": {
+      "parameters": 1285,
+      "selected_epoch": 4.0,
+      "checkpoint_monthly_scores": {
+        "0.25": 0.05752761233217241,
+        "0.5": 0.0633944343116646,
+        "1.0": 0.06237442273773557,
+        "2.0": 0.06542610933092129,
+        "3.0": 0.06846301191210862,
+        "4.0": 0.0725995456877447
+      },
+      "later_validation": 0.042873266405222675,
+      "full_validation": 0.047260907483360017,
+      "later_fixed_epoch4_uncalibrated": 0.0428711024232462,
+      "later_seed_scores": [
+        0.04098134596441131,
+        0.043466640268404584
+      ]
+    },
+    "current_row_tcn": {
+      "parameters": 1285,
+      "selected_epoch": 4.0,
+      "checkpoint_monthly_scores": {
+        "0.25": 0.059190741115491,
+        "0.5": 0.06445308207320137,
+        "1.0": 0.06327834077263876,
+        "2.0": 0.06513087873763886,
+        "3.0": 0.06675248587812874,
+        "4.0": 0.06922616487517201
+      },
+      "later_validation": 0.04213296902434555,
+      "full_validation": 0.046282461545753245,
+      "later_fixed_epoch4_uncalibrated": 0.042163957507753605,
+      "later_seed_scores": [
+        0.03996757286358288,
+        0.04275471730631826
+      ]
+    },
+    "ordered_dense": {
+      "parameters": 1283,
+      "selected_epoch": 4.0,
+      "checkpoint_monthly_scores": {
+        "0.25": 0.05633762022046231,
+        "0.5": 0.061180728048517506,
+        "1.0": 0.0617605868373263,
+        "2.0": 0.06311113561137649,
+        "3.0": 0.06522496240669554,
+        "4.0": 0.06648745547391331
+      },
+      "later_validation": 0.03484415477270891,
+      "full_validation": 0.039326552464951,
+      "later_fixed_epoch4_uncalibrated": 0.03608266063345308,
+      "later_seed_scores": [
+        0.03497146464552036,
+        0.03416543069115287
+      ]
+    }
+  },
+  "contrasts": {
+    "ordered_tcn_minus_current_row_tcn_selected_calibrated": [
+      0.0007402973808771293,
+      -0.001617076942253775,
+      0.002730120087634582
+    ],
+    "ordered_tcn_minus_current_row_tcn_fixed_epoch4_uncalibrated": [
+      0.0007071449154925913,
+      -0.0015106515285203802,
+      0.0025783987449834113
+    ],
+    "ordered_tcn_minus_ordered_dense_selected_calibrated": [
+      0.00802911163251379,
+      0.005460548323913053,
+      0.010295599747306174
+    ],
+    "ordered_tcn_minus_ordered_dense_fixed_epoch4_uncalibrated": [
+      0.006788441789793091,
+      0.0044615289879733995,
+      0.008976203961441859
+    ]
+  }
+}

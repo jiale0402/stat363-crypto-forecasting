@@ -58,14 +58,14 @@ def analyze(dest):
               ("ordinary realized target", ~tail), ("extreme realized target", tail)]
     groups += [(n, ids == j) for j, n in enumerate(meta["names"])]
     rows = []
-    for model, pred in (("GABA", g), ("TCN", p), ("blend", blend)):
+    for model, pred in (("zero", np.zeros_like(p)), ("GABA", g), ("TCN", p), ("blend", blend)):
         e = (y - pred) * 1e4
         sse = np.sum(w*e**2)
         for name, selected in groups:
             m = selected
             if not m.any():
                 continue
-            rows.append([model, name, int(m.sum()), score(y[m], pred[m], w[m]),
+            rows.append([model, name, int(m.sum()), score(y[m], pred[m], w[m]) if model != "zero" else np.nan,
                          np.average(np.abs(e[m]), weights=w[m]), np.sqrt(np.average(e[m]**2, weights=w[m])),
                          np.sum(w[m]*e[m]**2)/sse])
     phase = (ts // 60) % 16

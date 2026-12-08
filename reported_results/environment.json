@@ -1,0 +1,7 @@
+{
+  "device": "NVIDIA GeForce RTX 5070 Ti",
+  "torch": "2.11.0+cu128",
+  "numpy": "2.3.5",
+  "lightgbm": "4.7.0",
+  "pandas": "2.2.3"
+}

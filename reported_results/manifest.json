@@ -1,0 +1,60 @@
+{
+  "source": "train.csv",
+  "basis": "all distinct observed minute timestamps in ascending order",
+  "ratios": [
+    0.5,
+    0.25,
+    0.25
+  ],
+  "label_horizon_minutes": 16,
+  "periods": [
+    {
+      "name": "train",
+      "start": 1514764860,
+      "end": 1573477620,
+      "minutes": 978391,
+      "rows": 11122618,
+      "plain_rows": 11122425,
+      "purge_start": 1573476720,
+      "filename": "train.csv.gz",
+      "labels_masked": 180,
+      "csv_sha256": "b58cd65243b0564831ba8b2ec4f9b249c9c3eaac803af055085c4af41aeb617d",
+      "labeled_rows": 10702928,
+      "asset_count": 14,
+      "start_utc": "2018-01-01T00:01:00+00:00",
+      "end_utc": "2019-11-11T13:07:00+00:00"
+    },
+    {
+      "name": "validation",
+      "start": 1573477680,
+      "end": 1602829980,
+      "minutes": 489195,
+      "rows": 6281956,
+      "plain_rows": 6281735,
+      "purge_start": 1602829080,
+      "filename": "validation.csv.gz",
+      "labels_masked": 214,
+      "csv_sha256": "b1a3e3932baa794f30999a36aaa9f2604d00cac4b0c28f8bd02062b22583f41e",
+      "labeled_rows": 5973593,
+      "asset_count": 14,
+      "start_utc": "2019-11-11T13:08:00+00:00",
+      "end_utc": "2020-10-16T06:33:00+00:00"
+    },
+    {
+      "name": "test",
+      "start": 1602830040,
+      "end": 1632182400,
+      "minutes": 489196,
+      "rows": 6832232,
+      "plain_rows": 6832232,
+      "purge_start": null,
+      "filename": "test.csv.gz",
+      "labels_masked": 0,
+      "csv_sha256": "b965558802d153af2d4db6b14cbb78e1d314e77119699efc9e0e6950ad920521",
+      "labeled_rows": 6809553,
+      "asset_count": 14,
+      "start_utc": "2020-10-16T06:34:00+00:00",
+      "end_utc": "2021-09-21T00:00:00+00:00"
+    }
+  ]
+}

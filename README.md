@@ -4,15 +4,27 @@ STAT 363 application-based project. The research question is whether the recent 
 
 ## Recorded results
 
-The score is one pooled, asset-weighted Pearson correlation. The first test period informed the model revision. The final test uses the later official supplement, with Bitcoin and Ethereum omitted from the primary comparison because their later outcomes had already been explored in earlier work.
+Train fits the model, Validation guides model design and parameter choice, and Test scores fixed forecasts. The score is one pooled, asset-weighted Pearson correlation.
 
-| Evaluation | GABA refit | Cross-coin TCN | 65% TCN + 35% GABA |
-| --- | ---: | ---: | ---: |
-| Historical holdout, 14 assets | 0.02815 | 0.03555 | 0.03703 |
-| Later forward period, 14 assets | 0.02416 | 0.02533 | 0.02833 |
-| Reserved forward asset-periods, 12 assets | 0.02452 | 0.02498 | 0.02824 |
+| Set | Dates (UTC) | Eligible targets |
+| --- | --- | ---: |
+| Train | 2018-01-01 to 2019-11-11 | 10,702,928 |
+| Validation | 2019-11-11 to 2021-09-21 | 12,783,146 |
+| Test | 2021-09-21 to 2022-01-23 | 2,155,395 |
 
-The reserved-sample blend gain was 0.00372. Its paired seven-day block bootstrap 95% interval was [−0.00111, 0.00859]. On the reserved 12 assets, shuffling the first seven snapshots while keeping the current snapshot fixed produced 0.02529 versus 0.02498 in order. The paired difference (ordered minus shuffled) was −0.00031 [−0.00199, 0.00148]. The observed benefit of ordering on the historical holdout did not repeat. The full estimates, learning curves, and error diagnostics are in [reported_results](reported_results/).
+Train and Validation use the historical file. Test uses the later supplement, excluding Bitcoin and Ethereum because the project had already examined those two outcomes in that period.
+
+| Forecast | Validation | Test |
+| --- | ---: | ---: |
+| GABA refit | 0.03765 | 0.02452 |
+| Cross-coin TCN | 0.04726 | 0.02498 |
+| 65% cross-coin TCN + 35% GABA | 0.04931 | 0.02824 |
+
+**Order ablation.** Keeping the current observation and all model weights fixed, shuffle only the seven previous observations. Ordered minus shuffled was +0.00169 on Validation and −0.00031 on Test (paired 95% interval [−0.00199, 0.00148]). The validation benefit did not repeat on Test.
+
+**Calibration ablation.** The cross-coin TCN scored 0.04681 before and 0.04726 after calibration on Validation. Calibrating the per-coin TCN raised its score from 0.02568 to 0.02672. Other architecture and training changes were bundled.
+
+The test blend gain over GABA was +0.00372 (paired 95% interval [−0.00111, 0.00859]). The [full Validation summary](reported_results/validation_summary.json) pools eligible rows before calculating correlations. The report’s Test column uses the 12-asset entry of the [frozen forecast evaluation](reported_results/forward_results.json).
 
 ## Reproduce
 
@@ -23,11 +35,11 @@ The reserved-sample blend gain was 0.00372. Its paired seven-day block bootstrap
 
 ## Experimental stages
 
-- [Split and boundary handling](split.py). Divide observed minute timestamps 50/25/25 and purge training and validation targets whose 16-minute endpoint crosses the next boundary.
+- [Split and boundary handling](split.py). The historical file is processed in three chronological blocks (50%, 25%, 25%). The first is Train. Together the latter two form Validation. The held-out Test comes from the subsequent official supplement.
 - [Benchmark implementation](split_benchmark/). Build the common panel, reproduce GABA’s price-based features and seven-fold refit, train the per-coin TCN, and freeze and score its blend with GABA.
 - [Model revision](tcn_followup/). Replay losses, diagnose validation instability and sparse assets, train the cross-coin network, choose the checkpoint and calibration on earlier validation, and select the blend on later validation.
 - [Error and forward analyses](project_report/). Check the locked models on later data, quantify large errors using thresholds set on historical validation, and generate the paper’s learning curves.
 
-The original third-place team's [training notebook](https://www.kaggle.com/code/sugghi/training-3rd-place-solution) is the reference for the tree baseline. Its original training dates overlap this project's local holdout, so the comparison uses a fresh refit. The sponsor describes the separate live leaderboard in its [competition retrospective](https://www.gresearch.com/news/wrapping-up-the-g-research-crypto-forecasting-competition/).
+The original third-place team's [training notebook](https://www.kaggle.com/code/sugghi/training-3rd-place-solution) is the reference for the tree baseline. Its original training dates overlap this project's evaluation dates, so the comparison uses a fresh refit. The sponsor describes the separate live leaderboard in its [competition retrospective](https://www.gresearch.com/news/wrapping-up-the-g-research-crypto-forecasting-competition/).
 
-In the archived aggregate tables, `old_TCN` denotes the per-coin TCN and `new_TCN` denotes the calibrated cross-coin TCN. The equivalent blend keys identify mixtures with the same GABA refit. The three Huber and squared-error panels generated by the plotting command place training on the left axis and validation on the right.
+For reproducibility, archived training scripts retain their historical cache names. In the historical file, cache blocks named `validation` and `test` both belong to Validation in the report. Validation loss curves were recorded during model selection on the first of those two blocks. In the archived aggregate tables, `old_TCN` denotes the per-coin TCN and `new_TCN` denotes the calibrated cross-coin TCN. The equivalent blend keys identify mixtures with the same GABA refit. The three Huber and squared-error panels generated by the plotting command place training on the left axis and validation on the right.

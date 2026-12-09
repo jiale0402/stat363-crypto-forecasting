@@ -24,13 +24,20 @@ Train and Validation use the historical file. Test uses the later supplement, ex
 
 Two controls were specified before training. Both use the original 174 columns, training examples, two random starts, optimizer and four training epochs. The latest-row control supplies the current feature vector in all eight positions. The fully connected model reads all eight ordered vectors and assigns position-specific weights. Each control is trained on its own inputs. Checkpoint selection and per-asset calibration use Validation before May 2020.
 
-| Model | Trainable parameters | Validation from May 2020 | Eight-row TCN minus control, paired 95% interval |
-| --- | ---: | ---: | --- |
-| Eight ordered rows, TCN | 1,285 | 0.04287 | Reference |
-| Latest row repeated, TCN | 1,285 | 0.04213 | +0.00074 [−0.00162, +0.00273] |
-| Eight ordered rows, fully connected | 1,283 | 0.03484 | +0.00803 [+0.00546, +0.01030] |
+| Model | Parameters | Validation from May 2020 | Test, 12 coins |
+| --- | ---: | ---: | ---: |
+| Eight ordered rows, TCN | 1,285 | 0.04287 | 0.02498 |
+| Eight ordered rows, fully connected | 1,283 | 0.03484 | 0.02243 |
+| Latest row repeated, TCN | 1,285 | 0.04213 | 0.02573 |
 
-The temporal convolutional architecture beat the tested fully connected model on this validation period. The fully connected model has a different bottleneck and internal connections. The smaller difference from the latest-row TCN has an interval spanning zero. Each latest row already summarizes price history out to 900 minutes. The two controls were evaluated on historical Validation. [Matched results, including raw and per-seed scores](reported_results/matched_controls.json) · [Protocol](project_report/controls_protocol.txt)
+| Eight-row TCN minus comparator | Validation difference [95% interval] | Test difference [95% interval] |
+| --- | --- | --- |
+| Versus eight-row fully connected | +0.00803 [+0.00546, +0.01030] | +0.00255 [−0.00064, +0.00547] |
+| Versus latest-row TCN | +0.00074 [−0.00162, +0.00273] | −0.00075 [−0.00281, +0.00119] |
+
+The eight-row TCN ranked above the tested fully connected architecture in both periods. The Test interval includes zero. The latest-row TCN had the best Test score among the three neural models. Its 174 features already summarize prices over horizons of up to 900 minutes.
+
+We added the frozen-control comparison after seeing the main Test results. Before scoring either control on the original 12-asset Test, we reconstructed its original early-Validation calibration, verified the archived Validation scores and saved the checkpoint fingerprints. The Test score for the eight-row TCN reproduced the original value. All three use the same 2,155,395 targets over 125 days. Intervals use 3,000 paired circular seven-day block resamples. [Validation results](reported_results/matched_controls.json) · [Test scores and paired differences](reported_results/holdout_controls.json) · [Frozen settings](reported_results/frozen_holdout_controls.json) · [Initial validation protocol](project_report/controls_protocol.txt)
 
 **Order sensitivity.** Keeping the current row and weights fixed, we shuffled the seven earlier rows four ways. Across all Validation, the ordered score was 0.04726, the mean of the four separately scored shuffled forecasts was 0.04508, and the score after averaging the four predictions was 0.04557. On Test the earlier, exploratory comparison against averaged shuffled predictions gave −0.00031 (paired 95% interval [−0.00199, 0.00148]). Both shuffling procedures still use the trained convolution. [Validation order checks](reported_results/permutation_audit.json)
 

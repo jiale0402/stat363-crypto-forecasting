@@ -34,8 +34,9 @@ def shuffle_history(net, tensor, count, checkpoint):
     return np.concatenate(forecasts)
 
 
-def run(data, dest):
-    z=json.loads((R/'frozen.json').read_text());meta=info()
+def supplement_panel(data):
+    """Build the same 174-column panel and 1,100-minute warm-up for all Test forecasts."""
+    meta=info()
     raw=pd.read_csv(data/'supplemental_train.csv',usecols=['timestamp','Asset_ID','Close','Target'])
     start,end=int(raw.timestamp.min()),int(raw.timestamp.max())
     warm=1100
@@ -48,7 +49,15 @@ def run(data, dest):
     price=pd.concat([*pre,raw[['timestamp','Asset_ID','Close']]]).pivot(index='timestamp',columns='Asset_ID',values='Close').reindex(index=ix,columns=range(14))
     feat=market_features(price)
     assert list(feat)==meta['columns']
-    x=np.ascontiguousarray(feat.to_numpy());lo,hi=warm,len(ix)
+    x=np.ascontiguousarray(feat.to_numpy());lo=warm
+    targets=raw.pivot(index='timestamp',columns='Asset_ID',values='Target').reindex(index=ix[lo:],columns=range(14)).to_numpy()
+    return ix, x, lo, targets
+
+
+def run(data, dest):
+    z=json.loads((R/'frozen.json').read_text());meta=info()
+    ix,x,lo,targets=supplement_panel(data)
+    hi=len(ix)
     preds=[]
     shuffled=[]
     for seed in SEEDS:
@@ -65,7 +74,6 @@ def run(data, dest):
         for k in range(lo,hi,32000):
             stop=min(k+32000,hi)
             g[k-lo:stop-lo,j]=np.median([m.predict(x[k:stop],num_threads=6) for m in members],axis=0)
-    targets=raw.pivot(index='timestamp',columns='Asset_ID',values='Target').reindex(index=ix[lo:],columns=range(14)).to_numpy()
     w=np.array(meta['weights']);days=ix[lo:]//86400
     results={}
     conditional={}

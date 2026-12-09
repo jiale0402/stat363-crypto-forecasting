@@ -31,4 +31,6 @@ fi
 "$py" project_report/validation_summary.py "$results"
 "$py" project_report/convolution_controls.py "$PWD/local/controls"
 "$py" project_report/permutation_audit.py "$PWD/local/controls"
+"$py" project_report/holdout_controls.py freeze "$PWD/local/controls" "$results"
 "$py" project_report/final_forward.py "$data_dir" "$results"
+"$py" project_report/holdout_controls.py score "$PWD/local/controls" "$results" "$data_dir" "$results/forward_results.json"

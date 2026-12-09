@@ -1,0 +1,31 @@
+{
+  "set": "Test, reserved 12 assets",
+  "eligible_targets": 2155395,
+  "days": 125,
+  "first_scored_utc": "2021-09-21 00:01:00+00:00",
+  "last_scored_utc": "2022-01-23 23:44:00+00:00",
+  "score": "pooled asset-weighted Pearson correlation after fixed Validation calibration",
+  "resampling": "3,000 paired circular seven-day block draws, seed 8586",
+  "freeze_manifest_sha256": "b0a72330865242dd84e83b0c8fd4d224e2dc70a328fdb6cf6e54b754603fdb92",
+  "models": {
+    "ordered_tcn": 0.024980923345530183,
+    "current_row_tcn": 0.025726680264708177,
+    "ordered_dense": 0.022430666347539076
+  },
+  "contrasts": {
+    "ordered_tcn_minus_current_row_tcn": {
+      "difference": -0.0007457569191779943,
+      "paired_95": [
+        -0.0028071354377126848,
+        0.0011885114033753372
+      ]
+    },
+    "ordered_tcn_minus_ordered_dense": {
+      "difference": 0.002550256997991107,
+      "paired_95": [
+        -0.0006367222262541231,
+        0.00547230801486478
+      ]
+    }
+  }
+}
